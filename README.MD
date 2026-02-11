@@ -1,0 +1,1 @@
+Una aplicación web para gestión de tareas entre profesores y alumnos, similar a Google Classroom.
