@@ -85,7 +85,6 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children
 }
 
-// ========== COMPONENTE BIEN ASSISTANT ==========
 
 const BienAssistant = () => {
   const { user } = useAuth()
@@ -145,7 +144,7 @@ const BienAssistant = () => {
   try {
     const token = localStorage.getItem('token');
     
-    // Usa la URL relativa ahora que configuramos baseURL
+    
     const response = await axios.post('/api/bien/preguntar', {
       pregunta: userQuestion,
       materia: 'general'
@@ -207,9 +206,7 @@ const BienAssistant = () => {
       }
     ])
   }
-
-  // Estilos inline para Bien Assistant
-  const styles = {
+const styles = {
     assistant: {
       position: 'fixed',
       bottom: '20px',
@@ -281,14 +278,13 @@ const BienAssistant = () => {
 
   return (
     <div style={styles.assistant}>
-      {/* Botón flotante */}
-      <button 
+      <button
         style={styles.floatingBtn}
         onClick={() => setShowChat(!showChat)}
         title="Hablar con Bien"
         onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
         onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-      >
+        >
         <span style={{ fontSize: '24px', marginBottom: '2px' }}>🤖</span>
         <span style={{
           position: 'absolute',
@@ -305,10 +301,10 @@ const BienAssistant = () => {
         </span>
       </button>
 
-      {/* Chat panel */}
+      
       {showChat && (
         <div style={styles.chatPanel}>
-          {/* Header */}
+         
           <div style={styles.header}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
@@ -370,7 +366,7 @@ const BienAssistant = () => {
             </div>
           </div>
 
-          {/* Messages */}
+          
           <div style={styles.messages} ref={chatRef}>
             {messages.map((msg) => (
               <div 
@@ -447,7 +443,7 @@ const BienAssistant = () => {
             )}
           </div>
 
-          {/* Input */}
+        
           <div style={styles.inputContainer}>
             <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
               <input
@@ -500,7 +496,7 @@ const BienAssistant = () => {
   )
 }
 
-// ========== COMPONENTES EXISTENTES ==========
+
 
 const Login = () => {
   const [email, setEmail] = useState('')
@@ -1325,7 +1321,7 @@ function App() {
         <Route path="/join-class" element={<ProtectedRoute allowedRoles={['alumno']}><JoinClass /></ProtectedRoute>} />
         <Route path="/classes/:id" element={<ProtectedRoute><ClassDetail /></ProtectedRoute>} />
       </Routes>
-      {/* BIEN ASSISTANT - Aparece en todas las páginas cuando el usuario está autenticado */}
+      
       <BienAssistant />
     </AuthProvider>
   )

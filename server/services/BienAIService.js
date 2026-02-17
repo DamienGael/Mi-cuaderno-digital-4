@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export class BienAIService {
   constructor() {
-    // TU API KEY DE GEMINI
+    
     this.apiKey = process.env.GEMINI_API_KEY;
     
     if (!this.apiKey) {
@@ -11,7 +11,7 @@ export class BienAIService {
     
     console.log("🔑 Gemini API Key configurada para proyecto: gen-lang-cliente-0652212726");
     
-    // Inicializar Gemini con TU API KEY
+    
     this.genAI = new GoogleGenerativeAI(this.apiKey);
     this.model = this.genAI.getGenerativeModel({ 
       model: "gemini-1.5-flash-latest",
@@ -23,7 +23,7 @@ export class BienAIService {
       }
     });
     
-    // Sistema de Bien para Mi Cuaderno Digital
+    
     this.systemPrompt = `Eres "Bien", el asistente educativo inteligente de MI CUADERNO DIGITAL.
 
 TU IDENTIDAD:
@@ -62,7 +62,7 @@ FORMATO DE RESPUESTA:
 
 MÁXIMO 250 palabras por respuesta.`;
     
-    // Respuestas predefinidas (para ahorrar API calls)
+    
     this.commonAnswers = {
       "hola": `¡Hola! Soy **Bien** 🤖, tu asistente en *Mi Cuaderno Digital*. 
       
@@ -117,15 +117,15 @@ MÁXIMO 250 palabras por respuesta.`;
   }
 
   async preguntarABien(pregunta, materia = "general", estudianteId = "anonimo") {
-    // Verificar límite diario
+   
     if (this.usageCount >= this.dailyLimit) {
       return this.getLimitExceededResponse();
     }
     
-    // 1. Normalizar pregunta
+    
     const preguntaLower = pregunta.toLowerCase().trim();
     
-    // 2. Verificar respuestas predefinidas
+   
     for (const [key, respuesta] of Object.entries(this.commonAnswers)) {
       if (preguntaLower.includes(key)) {
         return {
@@ -138,10 +138,10 @@ MÁXIMO 250 palabras por respuesta.`;
       }
     }
     
-    // 3. Incrementar contador de uso
+   
     this.usageCount++;
     
-    // 4. Preparar prompt específico
+    
     const userPrompt = `MATERIA: ${materia}
     PREGUNTA DEL ESTUDIANTE: "${pregunta}"
     
@@ -161,7 +161,7 @@ MÁXIMO 250 palabras por respuesta.`;
     try {
       console.log(`🤖 Bien procesando pregunta #${this.usageCount}: "${pregunta.substring(0, 50)}..."`);
       
-      // 5. Llamar a Gemini API con TU API KEY
+      
       const result = await this.model.generateContent([
         { text: this.systemPrompt },
         { text: userPrompt }
@@ -169,7 +169,7 @@ MÁXIMO 250 palabras por respuesta.`;
       
       const respuestaText = result.response.text();
       
-      // 6. Formatear respuesta
+      
       const respuestaFormateada = this.formatearRespuesta(respuestaText, materia);
       
       return {
@@ -187,7 +187,7 @@ MÁXIMO 250 palabras por respuesta.`;
     } catch (error) {
       console.error("❌ Error en Gemini API:", error.message);
       
-      // 7. Fallback en caso de error
+     
       return {
         respuesta: this.getFallbackResponse(pregunta, materia),
         fuente: "Bien - Modo offline",
@@ -266,7 +266,7 @@ MÁXIMO 250 palabras por respuesta.`;
   }
 }
 
-// Singleton para una sola instancia
+
 let bienInstance = null;
 
 export function getBienInstance() {

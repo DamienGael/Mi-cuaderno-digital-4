@@ -12,18 +12,17 @@ const User = require('./database/models/User');
 const Class = require('./database/models/Class');
 const Task = require('./database/models/Task');
 
-// Añadir Google Generative AI
+
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Conectar a la base de datos PRIMERO
+
 connectDB();
 
-// ========== CONFIGURACIÓN BIEN AI ==========
 
-// TU API KEY DE GEMINI
+
 const GEMINI_API_KEY = "AIzaSyCJd2-Hn2b6Wd6YhpnTnt7Hg6Kgg1hIGgw";
 
 if (!GEMINI_API_KEY) {
@@ -33,7 +32,7 @@ if (!GEMINI_API_KEY) {
   console.log("🔑 Proyecto: gen-lang-cliente-0652212726");
 }
 
-// Inicializar Bien AI
+
 class BienAIService {
   constructor() {
     if (!GEMINI_API_KEY) {
@@ -66,7 +65,7 @@ class BienAIService {
       this.modoActivo = false;
     }
     
-    // Respuestas predefinidas
+    
     this.commonAnswers = {
       "hola": `¡Hola! Soy **Bien** 🤖, tu asistente en *Mi Cuaderno Digital*. 
 
@@ -102,12 +101,12 @@ Solo dime: ¿qué necesitas?`
   }
 
   async preguntarABien(pregunta, materia = "general", estudianteId = "anonimo") {
-    // Verificar límite diario
+    
     if (this.usageCount >= this.dailyLimit) {
       return this.getLimitExceededResponse();
     }
     
-    // Verificar respuestas predefinidas
+   
     const preguntaLower = pregunta.toLowerCase().trim();
     for (const [key, respuesta] of Object.entries(this.commonAnswers)) {
       if (preguntaLower.includes(key)) {
@@ -121,7 +120,7 @@ Solo dime: ¿qué necesitas?`
       }
     }
     
-    // Si no está activo, usar respuestas predefinidas
+    
     if (!this.modoActivo) {
       return {
         respuesta: this.getFallbackResponse(pregunta, materia),
@@ -131,7 +130,7 @@ Solo dime: ¿qué necesitas?`
       };
     }
     
-    // Incrementar contador
+    
     this.usageCount++;
     
     try {
@@ -219,21 +218,21 @@ Solo dime: ¿qué necesitas?`
   }
 }
 
-// Crear instancia de Bien
+
 const bienAI = new BienAIService();
 
-// ========== CONFIGURACIÓN EXPRESS ==========
 
-// Configurar CORS primero
+
+//
 app.use(cors({
-  origin: 'http://localhost:5173', // Ajusta según tu puerto de frontend
+  origin: 'http://localhost:5173',
   credentials: true
 }));
 
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Configuración de multer (subida de archivos)
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = 'uploads/';
@@ -253,7 +252,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }
 });
 
-// ========== MIDDLEWARE DE AUTENTICACIÓN ==========
+
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -272,9 +271,9 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
-// ========== RUTAS BIEN AI ==========
 
-// Ruta para hablar con Bien
+
+//
 app.post('/api/bien/preguntar', authenticateToken, async (req, res) => {
   try {
     const { pregunta, materia } = req.body;
@@ -305,7 +304,7 @@ app.post('/api/bien/preguntar', authenticateToken, async (req, res) => {
   }
 });
 
-// Ruta para estado de Bien
+
 app.get('/api/bien/estado', (req, res) => {
   const stats = bienAI.getStats();
   
@@ -325,7 +324,7 @@ app.get('/api/bien/estado', (req, res) => {
   });
 });
 
-// Ruta de prueba rápida sin autenticación
+
 app.post('/api/bien/prueba', async (req, res) => {
   try {
     const respuesta = await bienAI.preguntarABien(
@@ -349,7 +348,7 @@ app.post('/api/bien/prueba', async (req, res) => {
   }
 });
 
-// ========== RUTAS DE AUTENTICACIÓN (CORREGIDAS) ==========
+
 
 app.post('/api/register', async (req, res) => {
   try {
@@ -478,7 +477,7 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// ========== RUTAS EXISTENTES (SIN CAMBIOS) ==========
+
 
 app.post('/api/classes', authenticateToken, async (req, res) => {
   try {
@@ -748,7 +747,7 @@ app.get('/api/profile', authenticateToken, async (req, res) => {
   }
 });
 
-// ========== RUTA DE BIENVENIDA Y SALUD ==========
+
 
 app.get('/', (req, res) => {
   res.json({
@@ -768,7 +767,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Ruta de salud para verificar conexión
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
@@ -779,7 +778,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// ========== MANEJO DE ERRORES 404 ==========
+
 
 app.use((req, res) => {
   res.status(404).json({
@@ -789,7 +788,7 @@ app.use((req, res) => {
   });
 });
 
-// ========== INICIAR SERVIDOR ==========
+
 
 app.listen(PORT, () => {
   console.log(`
